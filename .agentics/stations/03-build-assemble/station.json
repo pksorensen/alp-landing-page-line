@@ -1,0 +1,12 @@
+{
+  "id": "planning",
+  "name": "Build & Assemble",
+  "pluginIds": [],
+  "operatorConfig": {
+    "autoApproveImageUploads": true
+  },
+  "trigger": {
+    "type": "dispatch_worker",
+    "autoGit": true
+  }
+}

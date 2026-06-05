@@ -1,0 +1,9 @@
+{
+  "name": "Landing Page Line",
+  "description": "Produce an epic, grounded landing page (plain HTML/CSS/JS) the way the best hand-built sessions do it: mine real proof-points, freeze one brief + design-system kit, fan-out self-contained sections, review through multiple adversarial lenses, then render-verify by reading the actual pixels. Deliberately omits divergent aesthetic fan-out — convention is information-bearing for landing pages; substance and rendering are what make them feel epic.",
+  "version": "1.0.0",
+  "devcontainerTemplate": {
+    "id": "PKS.Templates.PksFullstack",
+    "source": "nuget"
+  }
+}

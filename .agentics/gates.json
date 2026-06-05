@@ -1,0 +1,112 @@
+[
+  {
+    "id": "brief-approval-gate",
+    "name": "Brief Approval Gate",
+    "description": "Human checkpoint. The project owner reads BRIEF.md — the single source-of-truth contract every downstream agent consumes — and approves the positioning, the design-direction call, and (critically) the proof-point table before the line spends tokens building. This is the cheapest place to redirect the whole run.",
+    "requiresApproval": true
+  },
+  {
+    "id": "brief-completeness-gate",
+    "name": "Brief Completeness Gate",
+    "description": "Asserts .agentics/BRIEF.md exists and contains all required sections AND a non-empty proof-point table. A thin or unsourced brief is the #1 cause of a generic, non-credible page — the proof points are the persuasion.",
+    "requiresApproval": false,
+    "tool": {
+      "kind": "cli",
+      "runner": "bash",
+      "command": "bash",
+      "args": [
+        "-c",
+        "F=.agentics/BRIEF.md; test -f \"$F\" || { echo '{\"summary\":{\"errors\":1},\"findings\":[{\"severity\":\"error\",\"path\":\".agentics/BRIEF.md\",\"message\":\"BRIEF.md missing — Station 1 did not author the brief contract.\"}]}'; exit 1; }; missing=(); for h in 'Idea' 'Positioning' 'Audience' 'Pillars' 'Proof points' 'Design direction' 'Sections' 'Tone' 'File contract'; do grep -F \"## $h\" \"$F\" >/dev/null || missing+=(\"$h\"); done; proofrows=$(awk '/^## Proof points/{f=1;next}/^## /{f=0}f&&/^\\|/&&$0!~/^\\|[-: |]+\\|?[[:space:]]*$/{c++}END{print c+0}' \"$F\"); if [ \"$proofrows\" -lt 4 ]; then missing+=(\"Proof points needs a table header + >=3 data rows (found $proofrows non-separator rows)\"); fi; if [ ${#missing[@]} -gt 0 ]; then printf '{\"summary\":{\"errors\":%d},\"findings\":[' ${#missing[@]}; first=1; for m in \"${missing[@]}\"; do [ $first -eq 1 ] || printf ','; printf '{\"severity\":\"error\",\"path\":\"BRIEF.md\",\"message\":\"%s\"}' \"$m\"; first=0; done; printf ']}'; exit 1; fi; echo '{\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}'"
+      ],
+      "cwd": "{{project.workspaceDir}}",
+      "timeoutSeconds": 15,
+      "outcome": {
+        "parse": "json",
+        "successOn": { "exitCode": 0 },
+        "passIf": "summary.errors == 0",
+        "failIf": "summary.errors > 0",
+        "surface": { "findings": "findings[]", "summary": "summary" }
+      }
+    },
+    "enabled": false,
+    "notes": "Defined but not executable (matches platform reality — gate execution not yet wired). Until enabled, Station 1 runs this check itself and attaches the JSON to its exit report so the approving owner sees the same structure."
+  },
+  {
+    "id": "foundations-gate",
+    "name": "Foundations Gate",
+    "description": "Asserts the frozen copy deck (build/COPY.md), the design-system CSS foundations (assets/styles.css) and the component-class contract (build/KIT.md) all exist before the section fan-out. These three files are what make 9 parallel builders produce one coherent page instead of nine mismatched ones.",
+    "requiresApproval": false,
+    "tool": {
+      "kind": "cli",
+      "runner": "bash",
+      "command": "bash",
+      "args": [
+        "-c",
+        "missing=(); for f in build/COPY.md assets/styles.css build/KIT.md; do test -f \"$f\" || missing+=(\"$f\"); done; if [ ${#missing[@]} -gt 0 ]; then printf '{\"summary\":{\"errors\":%d},\"findings\":[' ${#missing[@]}; first=1; for m in \"${missing[@]}\"; do [ $first -eq 1 ] || printf ','; printf '{\"severity\":\"error\",\"path\":\"%s\",\"message\":\"foundations artifact missing\"}' \"$m\"; first=0; done; printf ']}'; exit 1; fi; echo '{\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}'"
+      ],
+      "cwd": "{{project.workspaceDir}}",
+      "timeoutSeconds": 15,
+      "outcome": {
+        "parse": "json",
+        "successOn": { "exitCode": 0 },
+        "passIf": "summary.errors == 0",
+        "failIf": "summary.errors > 0",
+        "surface": { "findings": "findings[]", "summary": "summary" }
+      }
+    },
+    "enabled": false,
+    "notes": "Defined but not executable. Until enabled, Station 2 runs this check itself before reporting success."
+  },
+  {
+    "id": "build-validates-gate",
+    "name": "Build Validates Gate",
+    "description": "The cheap mechanical bar before expensive review. Asserts the three final files exist, assets/main.js passes `node --check`, and every in-page anchor (href=\"#id\") resolves to an element id that actually exists in index.html (no dead nav links).",
+    "requiresApproval": false,
+    "tool": {
+      "kind": "cli",
+      "runner": "node",
+      "command": "node",
+      "args": [
+        "-e",
+        "const fs=require('fs');const cp=require('child_process');const find=[];for(const f of ['index.html','assets/styles.css','assets/main.js'])if(!fs.existsSync(f))find.push({severity:'error',path:f,message:'final file missing'});try{cp.execSync('node --check assets/main.js',{stdio:'pipe'})}catch(e){find.push({severity:'error',path:'assets/main.js',message:'node --check failed: '+String(e.stderr||e.message).slice(0,200)})}if(fs.existsSync('index.html')){const h=fs.readFileSync('index.html','utf8');const ids=new Set([...h.matchAll(/\\sid=[\"']([^\"']+)[\"']/g)].map(m=>m[1]));for(const m of h.matchAll(/href=[\"']#([^\"']+)[\"']/g)){const a=m[1];if(a&&a!=='top'&&!ids.has(a))find.push({severity:'error',path:'index.html',message:'dead anchor #'+a})}}const errors=find.filter(f=>f.severity==='error').length;process.stdout.write(JSON.stringify({summary:{errors,warnings:0},findings:find}));process.exit(errors?1:0)"
+      ],
+      "cwd": "{{project.workspaceDir}}",
+      "timeoutSeconds": 30,
+      "outcome": {
+        "parse": "json",
+        "successOn": { "exitCode": 0 },
+        "passIf": "summary.errors == 0",
+        "failIf": "summary.errors > 0",
+        "surface": { "findings": "findings[]", "summary": "summary" }
+      }
+    },
+    "enabled": false,
+    "notes": "Defined but not executable. Until enabled, Station 3's assembler runs this check itself and attaches the JSON to its report."
+  },
+  {
+    "id": "review-panel-gate",
+    "name": "Multi-Lens Review Gate",
+    "description": "Asserts the multi-lens review ran and wrote build/REVIEW.json, and that every blocker and major finding is closed (status 'fixed' or 'accepted-by-owner'). Minors may carry forward. See specs/findings-schema.md for the exact shape.",
+    "requiresApproval": false,
+    "tool": {
+      "kind": "cli",
+      "runner": "node",
+      "command": "node",
+      "args": [
+        "-e",
+        "const fs=require('fs');if(!fs.existsSync('build/REVIEW.json')){process.stdout.write(JSON.stringify({summary:{errors:1},findings:[{severity:'error',path:'build/REVIEW.json',message:'review did not run or did not write its summary'}]}));process.exit(1)}let r;try{r=JSON.parse(fs.readFileSync('build/REVIEW.json','utf8'))}catch(e){process.stdout.write(JSON.stringify({summary:{errors:1},findings:[{severity:'error',path:'build/REVIEW.json',message:'unparseable: '+e.message}]}));process.exit(1)}const open=(r.findings||[]).filter(f=>(f.severity==='blocker'||f.severity==='major')&&!['fixed','accepted-by-owner'].includes(f.status));const out={summary:{errors:open.length,warnings:0,blockers:r.summary&&r.summary.blockers,majors:r.summary&&r.summary.majors},findings:open.map(f=>({severity:f.severity,path:f.where||'',message:(f.lens?('['+f.lens+'] '):'')+f.issue}))};process.stdout.write(JSON.stringify(out));process.exit(open.length?1:0)"
+      ],
+      "cwd": "{{project.workspaceDir}}",
+      "timeoutSeconds": 30,
+      "outcome": {
+        "parse": "json",
+        "successOn": { "exitCode": 0 },
+        "passIf": "summary.errors == 0",
+        "failIf": "summary.errors > 0",
+        "surface": { "findings": "findings[]", "summary": "summary" }
+      }
+    },
+    "enabled": false,
+    "notes": "Defined but not executable. Until enabled, Station 4 runs this check itself and attaches build/REVIEW.json to its report. Schema in specs/findings-schema.md."
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "tunables": [
+    {
+      "id": "proof_strictness",
+      "label": "Proof discipline",
+      "leftPole": "Aspirational claims",
+      "rightPole": "Sourced numbers only",
+      "default": 0.85,
+      "description": "How hard the line insists every persuasive claim be a real, specific, sourced proof-point rather than marketing adjectives. The single biggest difference between an 'epic' grounded page and a generic AI-median one is whether the numbers are real ('470M points, 0.23 m accuracy, 282/282 frames') or filler ('fast, scalable, powerful').",
+      "awareness": "Treat this as a continuous gradient of credibility. 0.0 = marketing copy may use aspirational, unsourced claims and round adjectives where no real metric exists. 1.0 = every quantified claim on the page must trace to a row in BRIEF.md's proof-point table with a named source (repo file, measured run, real artifact); no number appears that the Scout couldn't substantiate. Bias copy and stat-strip decisions along this axis.",
+      "injection": {
+        "research": {
+          "left": "**Proof discipline: Aspirational.** The Scout should still gather real proof-points, but where none exist the brief may carry aspirational positioning claims. Mark them clearly as aspirational in the proof table's source column.",
+          "mid": "**Proof discipline: Balanced.** Prefer real, sourced proof-points for every headline claim. A small number of clearly-labelled aspirational claims is acceptable for vision/positioning, but stat strips and feature proofs must be sourced.",
+          "right": "**Proof discipline: Sourced only.** Every quantified claim that will appear on the page must be a real, measured, sourced proof-point with a named origin (repo path, command output, artifact). If the Scout cannot substantiate a number, it does not go in the brief — surface the gap to the owner instead of inventing. Numbers are the persuasion; a fabricated one poisons the whole page's credibility."
+        },
+        "planning": {
+          "left": "**Proof discipline: Aspirational.** Copy and section builders may use the aspirational claims from the brief as-is.",
+          "right": "**Proof discipline: Sourced only.** Section builders must use ONLY claims present in build/COPY.md, which in turn carries only sourced proof-points. No builder invents a statistic, percentage, or superlative. If a section feels thin without a number, leave the number out — do not fabricate one."
+        }
+      }
+    },
+    {
+      "id": "motion_ambition",
+      "label": "Motion ambition",
+      "leftPole": "Calm + subtle reveals",
+      "rightPole": "Signature interactive canvas",
+      "default": 0.6,
+      "description": "How much signature interactive/canvas work the page invests in. The great reference sessions earn their 'epic' feel partly through one or two memorable interactive moments (a hero canvas, a rotating viewer) — but every motion must be DPR-capped, visibility-paused, and have a reduced-motion static fallback. This slider sets ambition, never the engineering discipline (which is non-negotiable).",
+      "awareness": "0.0 = no canvas; motion is limited to tasteful scroll-reveals and hover states. 1.0 = at least one signature interactive canvas moment (hero terrain/particles/3D viewer) plus supporting motion. Regardless of setting: 60fps target, devicePixelRatio capped, document.hidden pauses the loop, prefers-reduced-motion renders a static frame, and JS is IIFE-wrapped + node-guarded.",
+      "injection": {
+        "planning": {
+          "left": "**Motion ambition: Calm.** Skip canvas. Use scroll-reveals (IntersectionObserver, staggered) and subtle hover transitions only. Still honour reduced-motion and visibility-pause.",
+          "mid": "**Motion ambition: Balanced.** One restrained signature moment (e.g. an animated hero accent or a single canvas), plus scroll-reveals. Keep supporting sections calm.",
+          "right": "**Motion ambition: Signature.** Invest in at least one memorable interactive canvas (hero) and optionally a second viewer moment. Every loop is DPR-capped, document.hidden-paused, and has a prefers-reduced-motion static fallback. Ambition is high; the engineering discipline is mandatory."
+        }
+      }
+    }
+  ]
+}

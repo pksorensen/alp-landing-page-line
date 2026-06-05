@@ -1,0 +1,6 @@
+{
+  "createTask": {
+    "title": "Landing Page",
+    "description": "Build an epic landing page for this idea. Output is plain HTML/CSS/JS (index.html + assets/styles.css + assets/main.js), no build step. The line will scout real proof-points, lock a brief, fan-out the sections, review them through multiple lenses, and render-verify the result."
+  }
+}

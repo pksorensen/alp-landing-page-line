@@ -1,0 +1,31 @@
+[
+  {
+    "from": "todo",
+    "to": "research",
+    "condition": "success",
+    "gate": "brief-approval-gate",
+    "_alsoEnforce": ["brief-completeness-gate"],
+    "_note": "Station 1 (Scout & Brief) → Station 2 (Foundations). The owner approves BRIEF.md (the single source-of-truth contract every downstream agent reads) before any building starts. brief-completeness-gate asserts the brief has all required sections AND a non-empty, sourced proof-point table — a thin/unsourced brief is the #1 cause of a generic, non-credible page."
+  },
+  {
+    "from": "research",
+    "to": "planning",
+    "condition": "success",
+    "gate": "foundations-gate",
+    "_note": "Station 2 (Foundations) → Station 3 (Build & Assemble). The frozen copy deck (build/COPY.md), the design-system CSS foundations (assets/styles.css) and the component-class contract (build/KIT.md) must all exist before the section fan-out, so the parallel builders compose one coherent kit instead of inventing nine."
+  },
+  {
+    "from": "planning",
+    "to": "implementation",
+    "condition": "success",
+    "gate": "build-validates-gate",
+    "_note": "Station 3 (Build & Assemble) → Station 4 (Review & Polish). The three final files must exist, main.js must pass node --check, and every in-page anchor (#id) must resolve to a real section id — the cheap mechanical bar before the expensive review lenses run."
+  },
+  {
+    "from": "implementation",
+    "to": "testing",
+    "condition": "success",
+    "gate": "review-panel-gate",
+    "_note": "Station 4 (Review & Polish) → Station 5 (Render-Verify). The multi-lens review must have run and written build/REVIEW.json, and every blocker/major finding must be closed before the final render-verify pass."
+  }
+]
