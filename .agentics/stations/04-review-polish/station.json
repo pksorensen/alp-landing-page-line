@@ -3,7 +3,14 @@
   "name": "Review & Polish",
   "pluginIds": [],
   "operatorConfig": {
-    "autoApproveImageUploads": true
+    "autoApproveImageUploads": true,
+    "_effort": "medium",
+    "_modelTier": "sonnet",
+    "_note": "Advisory, not yet wired. Medium effort + Sonnet: the lenses are bounded critique tasks against a fixed schema, and the polish pass is mechanical (apply the ranked fix list). Breadth here comes from running independent lenses in parallel, not from a deeper per-lens thinking budget."
+  },
+  "_orchestration": {
+    "fanOut": true,
+    "_note": "Advisory. SHOULD run the review lenses as parallel independent critics (enforced via prompt.md today)."
   },
   "trigger": {
     "type": "dispatch_worker",

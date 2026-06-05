@@ -3,7 +3,10 @@
   "name": "Render-Verify",
   "pluginIds": [],
   "operatorConfig": {
-    "autoApproveImageUploads": true
+    "autoApproveImageUploads": true,
+    "_effort": "high",
+    "_modelTier": "opus",
+    "_note": "Advisory, not yet wired. High effort + Opus — do NOT treat this as a cheap terminal step just because it's last. Reading screenshots and diagnosing 'looks broken' into a scoped CSS/JS fix is exactly the visual-judgment work that text reviewers can't do; in the reference session this station caught the bug the high-effort review missed. This is the second-most-load-bearing station after the brief."
   },
   "trigger": {
     "type": "dispatch_worker",

@@ -48,6 +48,56 @@ direction + actually looking at the rendered result**, not from refusing convent
   canvas work (the engineering discipline — DPR cap, visibility pause, reduced-motion
   fallback — is mandatory at every setting).
 
+## Effort & orchestration (per-station)
+
+The reference session ran at `/effort ultracode` and leaned on the Workflow tool. We dug into
+*how much that mattered* and *whether a station can even set it*. Two findings shaped the
+design here:
+
+1. **The orchestration mattered; the raw effort barely did.** Breaking the result down: ~55%
+   came from structure (frozen brief, sourced proof, render-verify), ~35% from the **Workflow
+   primitive** (parallel fan-out staying coherent + the multi-lens schema), and only ~10% is
+   attributable to the high thinking budget — and that 10% is a *ceiling* estimate, because the
+   transcript's thinking blocks are encrypted and unreadable. The sharpest evidence: the
+   high-effort review *missed* the most visible bug; the plain render-verify loop caught it.
+   So the value is in **orchestration + structure**, not in turning up effort.
+
+2. **Stations can't set model/effort today.** The job path
+   (`server → pks-cli runner → vibecast → claude --dangerously-skip-permissions <prompt>`) has
+   no `--model`, no `MAX_THINKING_TOKENS`, and no effort/Workflow-mode flag. The only per-station
+   operator knobs that exist are `enable1mContext`, `autoApproveImageUploads`,
+   `disableBackgroundTasks`. `/effort` is interactive-only and never reaches a job operator.
+
+So this line splits the idea in two:
+
+**Orchestration (ships today, no platform change).** "Use the Workflow tool to fan out / run
+parallel lenses" is just prompt instruction — it lives in the station prompts (Station 3 builds
+sections in parallel; Station 4 runs lenses in parallel) and in the advisory `_orchestration`
+block on those stations. This is the lever that actually moved quality.
+
+**Effort / model tier (advisory stub, pending platform support).** Each station carries an
+advisory `operatorConfig._effort` + `_modelTier` (underscore-prefixed = annotation, ignored by
+the runtime — same convention as the `enabled:false` gates). They encode where capability is
+worth paying for vs. where a cheaper/faster tier is fine:
+
+| Station | `_effort` | `_modelTier` | Why |
+|---|---|---|---|
+| 1 Scout & Brief | high | opus | load-bearing judgment (positioning, the design call, proof credibility) |
+| 2 Foundations | medium | sonnet | craft, but bounded by the approved brief |
+| 3 Build & Assemble | high | opus | orchestrator authors the Workflow + repairs seams (sections can run a tier lower) |
+| 4 Review & Polish | medium | sonnet | bounded critique against a schema; breadth from parallelism, not depth |
+| 5 Render-Verify | high | opus | diagnosing "looks broken" into a scoped fix is real visual judgment — not a cheap last step |
+
+To make `_effort`/`_modelTier` *real* (a future platform change, justified mostly by
+cost/speed tiering rather than quality), the plumbing is: extend `OperatorConfig`
+(`src/apps/www-site/src/lib/store.ts`) → emit in `buildAgentDefinition`
+(`src/apps/www-site/src/lib/agent-definition.ts`) → add to the `AgentDefinition` wire type
+(`agentics-store.ts`) → export as env in the runner
+(`external/pks-cli/.../AgenticsRunnerStartCommand.cs`, e.g. `ANTHROPIC_MODEL` /
+`MAX_THINKING_TOKENS`) → optionally a `--model` flag in `vibecast` (`internal/stream/stream.go`
+`buildClaudeCommand`). Confirm first that the job-mode `claude` binary actually exposes the
+Workflow tool (depends on its version + the rendered `managed-settings.json`).
+
 ## Output contract
 
 ```

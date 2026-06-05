@@ -3,7 +3,10 @@
   "name": "Foundations (Copy + Design Kit)",
   "pluginIds": [],
   "operatorConfig": {
-    "autoApproveImageUploads": true
+    "autoApproveImageUploads": true,
+    "_effort": "medium",
+    "_modelTier": "sonnet",
+    "_note": "Advisory, not yet wired. Medium effort + Sonnet: craft work, but tightly bounded by the approved brief — write the copy deck and the kit against a fixed contract. Capable but not the place the design is won or lost."
   },
   "trigger": {
     "type": "dispatch_worker",
