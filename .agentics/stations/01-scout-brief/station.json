@@ -2,11 +2,11 @@
   "id": "todo",
   "name": "Scout & Brief",
   "pluginIds": [],
+  "_note": "Opus + high effort: this station makes the load-bearing judgment calls — positioning, the one design-direction decision, proof-point credibility. Quality here propagates to every downstream station.",
   "operatorConfig": {
     "autoApproveImageUploads": true,
-    "_effort": "high",
-    "_modelTier": "opus",
-    "_note": "Advisory, not yet wired (no model/effort knob exists in the ALP job path today). High effort + Opus: this station makes the load-bearing judgment calls — positioning, the one design-direction decision, proof-point credibility. Quality here propagates to every downstream station."
+    "modelTier": "opus",
+    "effort": "high"
   },
   "trigger": {
     "type": "dispatch_worker",

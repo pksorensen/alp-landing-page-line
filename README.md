@@ -62,41 +62,32 @@ design here:
    high-effort review *missed* the most visible bug; the plain render-verify loop caught it.
    So the value is in **orchestration + structure**, not in turning up effort.
 
-2. **Stations can't set model/effort today.** The job path
-   (`server → pks-cli runner → vibecast → claude --dangerously-skip-permissions <prompt>`) has
-   no `--model`, no `MAX_THINKING_TOKENS`, and no effort/Workflow-mode flag. The only per-station
-   operator knobs that exist are `enable1mContext`, `autoApproveImageUploads`,
-   `disableBackgroundTasks`. `/effort` is interactive-only and never reaches a job operator.
+2. **Per-station model/effort is now wired end-to-end.** Each station declares
+   `operatorConfig.modelTier` (`haiku|sonnet|opus`), an optional exact `model`, `effort`
+   (`low|medium|high|xhigh|max`), and `orchestration.fanOut`. The platform resolves these
+   (station → assembly-line default → Claude default) and the runner exports them as
+   `VIBECAST_CLAUDE_MODEL` / `VIBECAST_CLAUDE_MODEL_TIER` / `VIBECAST_CLAUDE_EFFORT`; **vibecast
+   owns the mapping** to `claude --model` / `--effort` (a specific model wins when the provider
+   supports it, else it falls back to the family tier). `claude` ≥ 2.1.165 supports both flags
+   and the Workflow tool runs in job mode under `--dangerously-skip-permissions`.
 
-So this line splits the idea in two:
+These defaults ship with the line, so an importer gets the right tiers with zero config:
 
-**Orchestration (ships today, no platform change).** "Use the Workflow tool to fan out / run
-parallel lenses" is just prompt instruction — it lives in the station prompts (Station 3 builds
-sections in parallel; Station 4 runs lenses in parallel) and in the advisory `_orchestration`
-block on those stations. This is the lever that actually moved quality.
-
-**Effort / model tier (advisory stub, pending platform support).** Each station carries an
-advisory `operatorConfig._effort` + `_modelTier` (underscore-prefixed = annotation, ignored by
-the runtime — same convention as the `enabled:false` gates). They encode where capability is
-worth paying for vs. where a cheaper/faster tier is fine:
-
-| Station | `_effort` | `_modelTier` | Why |
+| Station | effort | model | Why |
 |---|---|---|---|
 | 1 Scout & Brief | high | opus | load-bearing judgment (positioning, the design call, proof credibility) |
 | 2 Foundations | medium | sonnet | craft, but bounded by the approved brief |
-| 3 Build & Assemble | high | opus | orchestrator authors the Workflow + repairs seams (sections can run a tier lower) |
-| 4 Review & Polish | medium | sonnet | bounded critique against a schema; breadth from parallelism, not depth |
+| 3 Build & Assemble | high | opus + fanOut | orchestrator authors the Workflow + repairs seams (sections can run a tier lower) |
+| 4 Review & Polish | medium | sonnet + fanOut | bounded critique against a schema; breadth from parallelism, not depth |
 | 5 Render-Verify | high | opus | diagnosing "looks broken" into a scoped fix is real visual judgment — not a cheap last step |
 
-To make `_effort`/`_modelTier` *real* (a future platform change, justified mostly by
-cost/speed tiering rather than quality), the plumbing is: extend `OperatorConfig`
-(`src/apps/www-site/src/lib/store.ts`) → emit in `buildAgentDefinition`
-(`src/apps/www-site/src/lib/agent-definition.ts`) → add to the `AgentDefinition` wire type
-(`agentics-store.ts`) → export as env in the runner
-(`external/pks-cli/.../AgenticsRunnerStartCommand.cs`, e.g. `ANTHROPIC_MODEL` /
-`MAX_THINKING_TOKENS`) → optionally a `--model` flag in `vibecast` (`internal/stream/stream.go`
-`buildClaudeCommand`). Confirm first that the job-mode `claude` binary actually exposes the
-Workflow tool (depends on its version + the rendered `managed-settings.json`).
+Edit any of these per-station in the station inspector UI, or set line-wide defaults in the
+assembly-line settings (stations override the line default). Opus/xhigh are clamped down by plan
+entitlement server-side with a logged warning.
+
+**Orchestration** is the lever that most moved quality. `orchestration.fanOut` drives the station
+prompt (Station 3 builds sections in parallel; Station 4 runs lenses in parallel) and is reserved
+for future explicit tool enablement — the Workflow tool itself is already available in job mode.
 
 ## Output contract
 

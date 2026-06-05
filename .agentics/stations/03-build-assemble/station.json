@@ -2,15 +2,14 @@
   "id": "planning",
   "name": "Build & Assemble",
   "pluginIds": [],
+  "_note": "Opus + high effort for the ORCHESTRATOR (it authors the Workflow, partitions sections, and repairs integration seams — the bugs created by parallelism). fanOut drives the parallel section build; the section subagents are bounded kit-composition tasks and can run a tier lower.",
   "operatorConfig": {
     "autoApproveImageUploads": true,
-    "_effort": "high",
-    "_modelTier": "opus",
-    "_note": "Advisory, not yet wired. High effort + Opus for the ORCHESTRATOR (it authors the Workflow, partitions sections, and repairs integration seams — the integration bugs created by parallelism). The fan-out section subagents are bounded kit-composition tasks and can run a tier lower (Sonnet/medium); see _orchestration."
-  },
-  "_orchestration": {
-    "fanOut": true,
-    "_note": "Advisory. This station SHOULD use the Workflow tool to build sections in parallel. This intent is enforced today via the station prompt (no platform change needed) — see prompt.md. The section subagents may be a lower model tier than the orchestrator."
+    "modelTier": "opus",
+    "effort": "high",
+    "orchestration": {
+      "fanOut": true
+    }
   },
   "trigger": {
     "type": "dispatch_worker",

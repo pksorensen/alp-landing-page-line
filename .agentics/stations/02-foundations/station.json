@@ -2,11 +2,11 @@
   "id": "research",
   "name": "Foundations (Copy + Design Kit)",
   "pluginIds": [],
+  "_note": "Sonnet + medium effort: craft work, but tightly bounded by the approved brief — write the copy deck and the kit against a fixed contract. Capable but not where the design is won or lost.",
   "operatorConfig": {
     "autoApproveImageUploads": true,
-    "_effort": "medium",
-    "_modelTier": "sonnet",
-    "_note": "Advisory, not yet wired. Medium effort + Sonnet: craft work, but tightly bounded by the approved brief — write the copy deck and the kit against a fixed contract. Capable but not the place the design is won or lost."
+    "modelTier": "sonnet",
+    "effort": "medium"
   },
   "trigger": {
     "type": "dispatch_worker",
